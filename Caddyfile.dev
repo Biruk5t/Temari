@@ -1,0 +1,21 @@
+# Caddyfile.dev - local development only. Plain HTTP on :2015, no TLS,
+# no rate-limit plugin dependency. Proxies to the Go monolith on :8080,
+# same path routing as production (Technical Documentation §12.2).
+
+:2015 {
+	handle /api/* {
+		reverse_proxy localhost:8080
+	}
+
+	handle /webhook/* {
+		reverse_proxy localhost:8080
+	}
+
+	handle /health {
+		reverse_proxy localhost:8080
+	}
+
+	handle {
+		respond "Not Found" 404
+	}
+}

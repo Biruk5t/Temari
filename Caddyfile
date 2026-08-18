@@ -1,0 +1,46 @@
+# Caddyfile - production template.
+# Matches Technical Documentation §12.2 exactly. Replace core.temarilink.et
+# with the real production domain when a hosting provider (§4.1) is chosen.
+# For local development, use Caddyfile.dev instead (no domain/TLS needed).
+#
+# NOTE: the `rate_limit` directive is NOT in stock Caddy - it requires the
+# caddy-ratelimit plugin (github.com/mholt/caddy-ratelimit), built in via
+# xcaddy. The apt package installed in this environment is stock Caddy and
+# will reject this Caddyfile until that plugin is built in. Tracked as a
+# known blocker - see the Continuation Package.
+
+core.temarilink.et {
+	tls {
+		protocols tls1.2 tls1.3
+	}
+
+	rate_limit {
+		zone dynamic {
+			key {remote_host}
+			events 100
+			window 1m
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=63072000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+	}
+
+	handle /api/* {
+		reverse_proxy app:8080
+	}
+
+	handle /webhook/* {
+		reverse_proxy app:8080
+	}
+
+	handle /health {
+		reverse_proxy app:8080
+	}
+
+	handle {
+		respond "Not Found" 404
+	}
+}
